@@ -15,6 +15,10 @@ Built and maintained by [Johir](https://github.com/johirxofficial).
 
 ## What it looks like
 
+![The Chisel example dashboard: a coastal survey table with one teal accent, four type roles, tabular numerals and a single focal chart](assets/after.jpg)
+
+*`examples/after.html` — the same Tidepool dashboard, rebuilt.*
+
 | | Before | After |
 | --- | --- | --- |
 | Direction | none | drawn from the product's subject |
