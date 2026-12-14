@@ -42,6 +42,7 @@
     "scripts/",
     "portable/",
     "examples/",
+    "assets/",
     "chisel.tokens.json",
     "README.md",
     "LICENSE",
