@@ -1,0 +1,50 @@
+{
+  "name": "chisel-skill",
+  "version": "4.0.1",
+  "description": "A design skill for AI coding agents. Turns AI-generated interfaces into designed ones, with an audit scanner, OKLCH token generator and measured contrast checks.",
+  "license": "MIT",
+  "author": "Johir (johirxofficial)",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/johirxofficial/chisel.git"
+  },
+  "homepage": "https://github.com/johirxofficial/chisel#readme",
+  "bugs": {
+    "url": "https://github.com/johirxofficial/chisel/issues"
+  },
+  "keywords": [
+    "ai",
+    "agent",
+    "skill",
+    "design",
+    "design-system",
+    "ui",
+    "frontend",
+    "accessibility",
+    "claude",
+    "codex",
+    "opencode"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test",
+    "audit": "node scripts/detect.mjs",
+    "tokens": "node scripts/tokens.mjs",
+    "contrast": "node scripts/contrast.mjs",
+    "shot": "node scripts/shot.mjs"
+  },
+  "files": [
+    "SKILL.md",
+    "references/",
+    "scripts/",
+    "portable/",
+    "examples/",
+    "chisel.tokens.json",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ]
+}

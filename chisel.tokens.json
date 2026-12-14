@@ -1,0 +1,8 @@
+{
+  "name": "tidepool",
+  "accent": { "hue": 196, "chroma": 0.1 },
+  "neutral": { "hue": 196, "chroma": 0.012 },
+  "font": { "sans": "Inter", "mono": "IBM Plex Mono" },
+  "radius": { "control": 6, "surface": 10 },
+  "density": "comfortable"
+}

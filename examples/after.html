@@ -1,0 +1,688 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Tidepool — Surveys</title>
+<style>
+  /* ── tokens ─────────────────────────────────────────────── */
+  :root {
+    color-scheme: light dark;
+
+    --paper: #f5f1e8;
+    --paper-raised: #fbf8f1;
+    --paper-sunken: #ece6d9;
+    --rule: #ddd5c4;
+    --rule-strong: #898171;
+    --ink: #17211e;
+    --ink-muted: #56615b;
+    --ink-subtle: #606863;
+    --teal: #14615a;
+    --teal-wash: rgba(20, 97, 90, 0.09);
+    --amber: #7d530f;
+    --rust: #943826;
+
+    --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px;
+    --s5: 24px; --s6: 32px; --s7: 48px; --s8: 64px;
+
+    --r1: 4px; --r2: 8px;
+    --label: 0.75rem;
+    --body: 0.95rem;
+    --h2: 1.25rem;
+    --display: clamp(2rem, 1.4rem + 2.2vw, 2.75rem);
+
+    --sans: "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", Menlo, monospace;
+
+    --regular: 400;
+    --strong: 600;
+
+    --dur: 140ms;
+    --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #111917;
+      --paper-raised: #17201d;
+      --paper-sunken: #0c1210;
+      --rule: #2b3733;
+      --rule-strong: #626e69;
+      --ink: #e8e4d8;
+      --ink-muted: #a0a9a2;
+      --ink-subtle: #808982;
+      --teal: #6fb5ab;
+      --teal-wash: rgba(111, 181, 171, 0.12);
+      --amber: #d3a75f;
+      --rust: #dd8b74;
+    }
+  }
+
+  /* ── base ───────────────────────────────────────────────── */
+  * { box-sizing: border-box; }
+
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 400 var(--body)/1.55 var(--sans);
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a { color: inherit; text-decoration: none; }
+
+  :focus-visible {
+    outline: 2px solid var(--teal);
+    outline-offset: 2px;
+    border-radius: var(--r1);
+  }
+
+  .skip {
+    position: absolute; left: -999px; top: var(--s2);
+    background: var(--paper-raised); color: var(--ink);
+    padding: var(--s2) var(--s3); border: 1px solid var(--rule-strong);
+    border-radius: var(--r1); z-index: 10;
+  }
+  .skip:focus { left: var(--s4); }
+
+  .wrap {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0 var(--s5);
+  }
+
+  /* ── top bar ────────────────────────────────────────────── */
+  .topbar {
+    border-bottom: 1px solid var(--rule);
+    background: var(--paper);
+  }
+  .topbar .wrap {
+    display: flex;
+    align-items: center;
+    gap: var(--s6);
+    height: 60px;
+  }
+  .brand {
+    display: flex;
+    align-items: baseline;
+    gap: var(--s2);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .brand span {
+    font: 400 var(--label)/1 var(--mono);
+    color: var(--ink-subtle);
+    letter-spacing: 0.02em;
+  }
+  .nav { display: flex; gap: var(--s5); font-size: var(--body); }
+  .nav a {
+    color: var(--ink-muted);
+    padding: var(--s1) 0;
+    border-bottom: 2px solid transparent;
+  }
+  .nav a:hover { color: var(--ink); }
+  .nav a[aria-current="page"] {
+    color: var(--ink);
+    border-bottom-color: var(--ink);
+  }
+  .topbar .end { margin-left: auto; display: flex; align-items: center; gap: var(--s4); }
+  .who { font-size: var(--body); color: var(--ink-muted); }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s2);
+    height: 36px;
+    padding: 0 var(--s4);
+    border-radius: var(--r1);
+    border: 1px solid transparent;
+    font: var(--strong) var(--body)/1 var(--sans);
+    cursor: pointer;
+    transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease);
+  }
+  .btn-primary { background: var(--teal); color: var(--paper-raised); }
+  .btn-primary:hover { background: color-mix(in oklab, var(--teal) 88%, black); }
+  .btn-quiet {
+    background: transparent;
+    border-color: var(--rule-strong);
+    color: var(--ink);
+  }
+  .btn-quiet:hover { background: var(--paper-sunken); }
+
+  /* ── page head ──────────────────────────────────────────── */
+  main { padding: var(--s7) 0 var(--s8); }
+
+  .pagehead {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--s5);
+    flex-wrap: wrap;
+    margin-bottom: var(--s5);
+  }
+  h1 {
+    font-size: var(--display);
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+    font-weight: var(--strong);
+    margin: 0 0 var(--s2);
+  }
+  .meta {
+    margin: 0;
+    color: var(--ink-muted);
+    font-size: var(--body);
+  }
+  .meta b { color: var(--ink); font-weight: var(--strong); }
+
+  .segmented {
+    display: inline-flex;
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--r1);
+    overflow: hidden;
+  }
+  .segmented button {
+    height: 34px;
+    padding: 0 var(--s3);
+    background: transparent;
+    border: 0;
+    color: var(--ink-muted);
+    font: var(--regular) var(--label)/1 var(--sans);
+    cursor: pointer;
+  }
+  .segmented button + button { border-left: 1px solid var(--rule-strong); }
+  .segmented button[aria-pressed="true"] {
+    background: color-mix(in oklab, var(--ink) 12%, transparent);
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  /* ── summary strip ──────────────────────────────────────── */
+  .summary {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--s5);
+    padding: var(--s4) 0;
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    margin-bottom: var(--s6);
+  }
+  .stat .k {
+    font-size: var(--label);
+    color: var(--ink-subtle);
+    letter-spacing: 0.01em;
+  }
+  .stat .v {
+    display: flex;
+    align-items: baseline;
+    gap: var(--s1);
+    margin-top: var(--s1);
+    font-size: var(--h2);
+    font-weight: var(--strong);
+    letter-spacing: -0.01em;
+  }
+  .stat .u { font: 400 var(--label)/1 var(--mono); color: var(--ink-subtle); }
+
+  /* ── layout ─────────────────────────────────────────────── */
+  .grid {
+    display: grid;
+    grid-template-columns: 7fr 5fr;
+    gap: var(--s6);
+    align-items: start;
+  }
+
+  .panel {
+    border: 1px solid var(--rule);
+    border-radius: var(--r2);
+    background: var(--paper-raised);
+  }
+  .panel-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--s4);
+    padding: var(--s4) var(--s5) 0;
+  }
+  .panel-head h2 {
+    font-size: var(--h2);
+    line-height: 1.3;
+    margin: 0;
+    font-weight: var(--strong);
+    letter-spacing: -0.01em;
+  }
+  .panel-head p {
+    margin: var(--s1) 0 0;
+    font-size: var(--label);
+    color: var(--ink-muted);
+  }
+  .tag {
+    font: 400 var(--label)/1.4 var(--mono);
+    color: var(--ink-subtle);
+    white-space: nowrap;
+    padding-top: 2px;
+  }
+
+  /* ── chart ──────────────────────────────────────────────── */
+  .chart { padding: var(--s4) var(--s4) var(--s3); }
+  .chart svg { display: block; width: 100%; height: auto; }
+
+  .axis text {
+    font: var(--regular) var(--label)/1 var(--mono);
+    fill: var(--ink-subtle);
+  }
+  .gridline { stroke: var(--rule); stroke-width: 1; }
+  .threshold {
+    stroke: var(--rule-strong);
+    stroke-width: 1;
+    stroke-dasharray: 3 4;
+  }
+  .series { fill: none; stroke: var(--teal); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .area { fill: var(--teal-wash); }
+  .point { fill: var(--teal); }
+  .endlabel {
+    font: var(--strong) var(--label)/1 var(--mono);
+    fill: var(--teal);
+  }
+
+  /* ── sites list ─────────────────────────────────────────── */
+  .sites { border-top: 1px solid var(--rule); margin: var(--s4) 0 0; padding: 0; list-style: none; }
+  .site {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: var(--s3);
+    padding: var(--s3) var(--s5);
+    border-bottom: 1px solid var(--rule);
+    font-size: var(--body);
+  }
+  .site:last-child { border-bottom: 0; }
+  .code { font: 400 var(--label)/1.4 var(--mono); color: var(--ink-subtle); }
+  .site .name { color: var(--ink); }
+  .site .reading { font: var(--strong) var(--body)/1 var(--mono); }
+  .site .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: var(--label);
+    color: var(--ink-muted);
+  }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .st-synced { color: var(--teal); }
+  .st-queued { color: var(--amber); }
+  .st-offline { color: var(--rust); }
+  .st-queued .dot { border-radius: 1px; transform: rotate(45deg); }
+  .st-offline .dot { background: transparent; border: 1.5px solid currentColor; }
+
+  /* ── table ──────────────────────────────────────────────── */
+  .tablewrap { margin-top: var(--s6); }
+  .tablehead {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s4);
+    margin-bottom: var(--s3);
+  }
+  .tablehead h2 {
+    font-size: var(--h2);
+    font-weight: var(--strong);
+    letter-spacing: -0.01em;
+    margin: 0;
+  }
+  .tablehead a {
+    font-size: var(--label);
+    color: var(--ink-muted);
+    border-bottom: 1px solid var(--rule-strong);
+    padding-bottom: 1px;
+  }
+  .tablehead a:hover { color: var(--ink); border-color: var(--ink); }
+
+  table { width: 100%; border-collapse: collapse; font-size: var(--body); }
+  caption { text-align: left; color: var(--ink-subtle); font-size: var(--label); padding-bottom: var(--s2); }
+  th {
+    text-align: left;
+    font-size: var(--label);
+    font-weight: var(--regular);
+    color: var(--ink-subtle);
+    padding: var(--s2) var(--s3);
+    border-bottom: 1px solid var(--rule-strong);
+    white-space: nowrap;
+  }
+  td {
+    padding: var(--s3);
+    border-bottom: 1px solid var(--rule);
+    vertical-align: baseline;
+  }
+  th.num, td.num { text-align: right; font-family: var(--mono); font-size: var(--body); }
+  tbody tr:hover { background: var(--paper-sunken); }
+  .sitecell { display: flex; gap: var(--s3); align-items: baseline; }
+  .sitecell .code { min-width: 3.5rem; }
+  .sub { color: var(--ink-muted); font-size: var(--label); display: block; }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: var(--label);
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+
+  .panel-foot {
+    padding: var(--s3) var(--s5);
+    border-top: 1px solid var(--rule);
+  }
+  .link-quiet {
+    font-size: var(--label);
+    color: var(--ink-muted);
+    border-bottom: 1px solid var(--rule-strong);
+    padding-bottom: 1px;
+  }
+  .link-quiet:hover { color: var(--ink); border-color: var(--ink); }
+
+  footer {
+    border-top: 1px solid var(--rule);
+    padding: var(--s5) 0 var(--s7);
+    color: var(--ink-subtle);
+    font-size: var(--label);
+  }
+  footer .wrap { display: flex; gap: var(--s5); flex-wrap: wrap; }
+  footer a:hover { color: var(--ink); }
+  .right { margin-left: auto; }
+
+  /* ── targets, focus and motion ───────────────────────────── */
+  .segmented button { min-width: 4.5rem; }
+  .segmented button:focus-visible { outline-offset: -2px; }  /* the group clips overflow */
+
+  @media (pointer: coarse) {
+    .btn, .segmented button { height: 44px; }
+    .brand, .nav a { padding-block: var(--s3); }
+    .tablehead a, .link-quiet { position: relative; }
+    .tablehead a::after, .link-quiet::after { content: ""; position: absolute; inset: -14px -6px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn { transition: none; }
+  }
+
+  @media (max-width: 900px) {
+    .grid { grid-template-columns: 1fr; gap: var(--s5); }
+    .summary { gap: var(--s4); }
+    .nav { display: none; }
+    .hide-sm { display: none; }
+  }
+  @media (max-width: 560px) {
+    .wrap { padding: 0 var(--s4); }
+    .summary { grid-template-columns: 1fr; gap: var(--s3); }
+    .stat { display: flex; align-items: baseline; justify-content: space-between; }
+    .stat .v { margin: 0; }
+    .pagehead { align-items: flex-start; }
+    .topbar .who { display: none; }
+    th, td { padding: var(--s2); }
+    .sitecell { flex-direction: column; align-items: flex-start; gap: 2px; }
+    .sitecell .code { min-width: 0; }
+  }
+
+  /* The chart is an SVG that shrinks with its box. Scale its labels up so they stay near label size. */
+  @media (max-width: 560px) { .axis text, .endlabel { font-size: calc(var(--label) * 1.7); } }
+  @media (max-width: 420px) { .axis text, .endlabel { font-size: calc(var(--label) * 2.3); } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to surveys</a>
+
+<div class="topbar">
+  <div class="wrap">
+    <a class="brand" href="#">Tidepool <span>field ops</span></a>
+    <nav class="nav" aria-label="Primary">
+      <a href="#" aria-current="page">Surveys</a>
+      <a href="#">Sites</a>
+      <a href="#">Exports</a>
+    </nav>
+    <div class="end">
+      <span class="who">M. Okafor · North coast</span>
+      <button class="btn btn-primary" type="button">New survey</button>
+    </div>
+  </div>
+</div>
+
+<main id="main">
+  <div class="wrap">
+
+    <div class="pagehead">
+      <div>
+        <h1>Surveys</h1>
+        <p class="meta">March 2026 · <b>42 records</b> across 14 sites · last sync <b>6 min ago</b></p>
+      </div>
+      <div class="segmented" role="group" aria-label="Survey view">
+        <button type="button" aria-pressed="false">Map</button>
+        <button type="button" aria-pressed="true">Table</button>
+      </div>
+    </div>
+
+    <div class="summary">
+      <div class="stat">
+        <div class="k">Mean salinity, 7 days</div>
+        <div class="v">29.6 <span class="u">ppt</span></div>
+      </div>
+      <div class="stat">
+        <div class="k">Sites above target</div>
+        <div class="v">9 <span class="u">of 14</span></div>
+      </div>
+      <div class="stat">
+        <div class="k">Records pending upload</div>
+        <div class="v">3 <span class="u">oldest 2 d</span></div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <!-- focal moment -->
+      <section class="panel" aria-labelledby="trace-title">
+        <div class="panel-head">
+          <div>
+            <h2 id="trace-title">Salinity is climbing past the target</h2>
+            <p>Daily mean across the North jetty array · Mon 02 – Sun 08 March</p>
+          </div>
+          <span class="tag">ppt</span>
+        </div>
+        <div class="chart">
+          <svg viewBox="0 0 680 210" role="img" aria-labelledby="chart-desc">
+            <desc id="chart-desc">Line chart. Daily mean salinity rises from 26.1 on Monday to 31.4 on Sunday, crossing the target of 30 on Friday.</desc>
+
+            <g class="axis" aria-hidden="true">
+              <text x="0" y="24">33</text>
+              <text x="0" y="78">30</text>
+              <text x="0" y="132">27</text>
+              <text x="0" y="186">24</text>
+              <text x="44" y="205">Mon</text>
+              <text x="146" y="205">Tue</text>
+              <text x="249" y="205">Wed</text>
+              <text x="351" y="205">Thu</text>
+              <text x="454" y="205">Fri</text>
+              <text x="556" y="205">Sat</text>
+              <text x="660" y="205" text-anchor="end">Sun</text>
+            </g>
+
+            <g aria-hidden="true">
+              <line class="gridline" x1="44" y1="20" x2="660" y2="20" />
+              <line class="gridline" x1="44" y1="74" x2="660" y2="74" />
+              <line class="gridline" x1="44" y1="128" x2="660" y2="128" />
+              <line class="gridline" x1="44" y1="182" x2="660" y2="182" />
+              <line class="threshold" x1="44" y1="74" x2="660" y2="74" />
+              <text class="endlabel" x="48" y="66">target 30</text>
+            </g>
+
+            <path class="area" d="M44 145.5 L146 122.4 L249 91.5 L351 102.9 L454 71.9 L556 60.6 L660 52.6 L660 182 L44 182 Z" />
+            <path class="series" d="M44 145.5 L146 122.4 L249 91.5 L351 102.9 L454 71.9 L556 60.6 L660 52.6" />
+
+            <circle class="point" cx="660" cy="52.6" r="3.5" />
+            <text class="endlabel" x="652" y="42" text-anchor="end">31.4</text>
+          </svg>
+        </div>
+
+        <ul class="sites" aria-label="Sites in the North jetty array">
+          <li class="site">
+            <span class="code">NJ-01</span>
+            <span class="name">North jetty, outer</span>
+            <span class="reading">31.4</span>
+          </li>
+          <li class="site">
+            <span class="code">NJ-02</span>
+            <span class="name">North jetty, inner</span>
+            <span class="reading">30.8</span>
+          </li>
+          <li class="site">
+            <span class="code">NJ-03</span>
+            <span class="name">North jetty, channel</span>
+            <span class="reading">29.1</span>
+          </li>
+        </ul>
+      </section>
+
+      <!-- secondary -->
+      <aside class="panel" aria-labelledby="status-title">
+        <div class="panel-head">
+          <div>
+            <h2 id="status-title">Field status</h2>
+            <p>14 sites · 3 crews</p>
+          </div>
+        </div>
+        <ul class="sites" aria-label="Field status by site">
+          <li class="site">
+            <span class="code">NJ-01</span>
+            <span class="name">North jetty</span>
+            <span class="status st-synced"><span class="dot"></span>Synced 06:12</span>
+          </li>
+          <li class="site">
+            <span class="code">SJ-04</span>
+            <span class="name">South jetty</span>
+            <span class="status st-synced"><span class="dot"></span>Synced 06:08</span>
+          </li>
+          <li class="site">
+            <span class="code">BG-02</span>
+            <span class="name">Bishop gauge</span>
+            <span class="status st-queued"><span class="dot"></span>Queued 2 d</span>
+          </li>
+          <li class="site">
+            <span class="code">MR-07</span>
+            <span class="name">Marsh reserve</span>
+            <span class="status st-synced"><span class="dot"></span>Synced 05:54</span>
+          </li>
+          <li class="site">
+            <span class="code">PL-01</span>
+            <span class="name">Pillar point</span>
+            <span class="status st-offline"><span class="dot"></span>Offline 4 d</span>
+          </li>
+          <li class="site">
+            <span class="code">ES-03</span>
+            <span class="name">Estuary mouth</span>
+            <span class="status st-synced"><span class="dot"></span>Synced 06:12</span>
+          </li>
+        </ul>
+        <div class="panel-foot">
+          <a class="link-quiet" href="#">All 14 sites</a>
+        </div>
+      </aside>
+    </div>
+
+    <section class="tablewrap" aria-labelledby="records-title">
+      <div class="tablehead">
+        <h2 id="records-title">Latest records</h2>
+        <a href="#">Download CSV</a>
+      </div>
+      <table>
+        <caption class="hide-sm">Salinity readings recorded in the field, newest first.</caption>
+        <thead>
+          <tr>
+            <th scope="col">Site</th>
+            <th scope="col">Recorded</th>
+            <th scope="col" class="num">Salinity</th>
+            <th scope="col" class="num hide-sm">Tide</th>
+            <th scope="col" class="hide-sm">Observer</th>
+            <th scope="col">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              <span class="sitecell">
+                <span class="code">NJ-01</span>
+                <span>North jetty, outer<span class="sub">Outer rock, 40 m</span></span>
+              </span>
+            </td>
+            <td>Sun 08, 06:12</td>
+            <td class="num">31.4</td>
+            <td class="num hide-sm">1.8 m</td>
+            <td class="hide-sm">M. Okafor</td>
+            <td><span class="pill st-synced"><span class="dot"></span>Synced</span></td>
+          </tr>
+          <tr>
+            <td>
+              <span class="sitecell">
+                <span class="code">SJ-04</span>
+                <span>South jetty<span class="sub">Inner basin, 12 m</span></span>
+              </span>
+            </td>
+            <td>Sun 08, 06:08</td>
+            <td class="num">28.9</td>
+            <td class="num hide-sm">1.7 m</td>
+            <td class="hide-sm">R. Adisa</td>
+            <td><span class="pill st-synced"><span class="dot"></span>Synced</span></td>
+          </tr>
+          <tr>
+            <td>
+              <span class="sitecell">
+                <span class="code">ES-03</span>
+                <span>Estuary mouth<span class="sub">Channel marker 3</span></span>
+              </span>
+            </td>
+            <td>Sun 08, 06:12</td>
+            <td class="num">27.2</td>
+            <td class="num hide-sm">2.1 m</td>
+            <td class="hide-sm">T. Lindqvist</td>
+            <td><span class="pill st-synced"><span class="dot"></span>Synced</span></td>
+          </tr>
+          <tr>
+            <td>
+              <span class="sitecell">
+                <span class="code">BG-02</span>
+                <span>Bishop gauge<span class="sub">Tidal flat, west</span></span>
+              </span>
+            </td>
+            <td>Fri 06, 17:40</td>
+            <td class="num">30.1</td>
+            <td class="num hide-sm">0.9 m</td>
+            <td class="hide-sm">R. Adisa</td>
+            <td><span class="pill st-queued"><span class="dot"></span>Queued</span></td>
+          </tr>
+          <tr>
+            <td>
+              <span class="sitecell">
+                <span class="code">PL-01</span>
+                <span>Pillar point<span class="sub">North face, 25 m</span></span>
+              </span>
+            </td>
+            <td>Wed 04, 06:30</td>
+            <td class="num">—</td>
+            <td class="num hide-sm">—</td>
+            <td class="hide-sm">—</td>
+            <td><span class="pill st-offline"><span class="dot"></span>Offline</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Tidepool · coastal restoration data</span>
+    <a href="#">Data policy</a>
+    <a href="#">Export log</a>
+    <span class="right">Synced 06:12 · offline copy available</span>
+  </div>
+</footer>
+</body>
+</html>
